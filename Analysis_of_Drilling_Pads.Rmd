@@ -1,0 +1,74 @@
+---
+Description: Some Analysis on Drilling Pad Sites on TAMU campus 
+```{r}
+library(ggplot2)
+CRIS <- read.csv("CRIS_AI_elev.csv")
+
+ggplot(CRIS, aes(x = elev_m, y = area_m2)) +
+  geom_point() +
+  labs(title = "Pad Area vs Elevation",
+       x = "Elevation",
+       y = "Pad Area")
+```
+  
+
+```{r}
+cor_test_pa_arid <- cor.test(CRIS$aridity, CRIS$area_m2, method = "pearson")
+
+cor_test_pa_arid
+#Correlation is positive
+#H0: There is no correlation between aridity and pad area
+#The Pearson correlation coefficient is not significant at 95%
+```
+   
+```{r}
+cor_test_elev_arid <- cor.test(CRIS$elev_m, CRIS$aridity, method = "pearson")
+
+cor_test_elev_arid
+#Negatively correlated
+#This p value is significant
+#Aridity does not cause a change in elevation, because correlation does not equal causation
+```
+  
+
+```{r}
+cor_test_spear <- cor.test(CRIS$area_m2, CRIS$aridity, method = "spearman")
+
+cor_test_spear
+
+
+```
+  
+
+```{r}
+model <- lm(aridity ~ elev_m, data = CRIS)
+summary(model)
+
+
+ggplot(CRIS, aes(x = elev_m, y = aridity)) +
+  geom_point() +
+  geom_smooth(method = "lm", color = "blue", se = FALSE) +
+  labs(title = "Elevation vs Aridity with Regression Line",
+       x = "Elevation",
+       y = "Aridity")
+
+
+```
+  
+  
+
+```{r}
+residuals_model <- resid(model)
+ggplot(data.frame(residuals_model), aes(x = residuals_model)) +
+  geom_histogram(bins = 30) +
+  labs(title = "Residuals Distribution",
+       x = "Residuals",
+       y = "Frequency")
+summary(model)$sigma
+shapiro.test(residuals_model)
+#The data is approximately normal, so least squares is the optimal approach
+
+```
+  
+
+

@@ -1,0 +1,56 @@
+---
+Description: Point Pattern Analysis on Trees
+---
+  
+### Instructions
+
+```{r}
+df <- read.csv("assignment10_trees.csv")
+colnames(df)
+```
+
+
+```{r}
+quad_counts <- table(df$quadrat)
+vmr <- var(quad_counts) / mean(quad_counts)
+vmr
+``` 
+
+```{r}
+n <- length(quad_counts)
+chi_sq <- (n-1) * vmr
+
+chi_crit <- qchisq(.90, df = n-1)
+chi_sq
+chi_crit
+
+``` 
+
+```{r}
+dmin <- mean(df$d_NN)
+dmin
+``` 
+ 
+
+```{r}
+n_trees <- nrow(df)
+
+x_range <- max(df$UTM_X) - min(df$UTM_X)
+y_range <- max(df$UTM_Y) - min(df$UTM_Y)
+
+area <- x_range * y_range
+
+lambda <- n_trees / area
+
+expected_d <- 1 / (2 * sqrt(lambda))
+
+R <- dmin / expected_d
+R
+
+```{r}
+SE <- 0.26136 / sqrt(n_trees * lambda)
+
+Z <- (dmin - expected_d) / SE
+Z
+```
+

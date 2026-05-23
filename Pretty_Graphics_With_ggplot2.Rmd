@@ -1,0 +1,73 @@
+---
+title: Pretty Graphics
+```{r}
+getwd()
+#install.packages("ggplot2")
+library(ggplot2)
+```
+
+```{r}
+setwd("C:\\Users\\lance\\Downloads\\2026")
+
+df <- read.csv("assignment05_data.csv")
+
+
+``` 
+  
+
+```{r}
+str(df)
+df$Temperature <- as.numeric(df$Temperature)
+df$Surface <- as.factor(df$Surface)
+df$Approach <- as.factor(df$Approach)
+df$Date <- as.Date(df$Date)
+str(df)
+
+ggplot(df, aes(x = Temperature, fill = Surface)) +
+  geom_histogram(binwidth = 2, color = "black") +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal() +
+  labs(
+    title = "Distribution of Surface Temperature by Surface Type",
+    x = "Surface Temperature (°C)",
+    y = "Frequency",
+    fill = "Surface Type"
+  )
+```
+
+```{r}
+ggplot(df, aes(x = Temperature, fill = Approach)) +
+  geom_density(alpha = 0.5) +
+  scale_fill_brewer(palette = "Dark2") +
+  facet_wrap(~ Surface) +
+  theme_minimal() +
+  labs(
+    title = "Density of Surface Temperature by Sampling Approach",
+    x = "Surface Temperature (°C)",
+    y = "Density",
+    fill = "Sampling Approach" 
+  )
+```
+
+
+```{r}
+ggplot(df, aes(x = Surface, y = Temperature, fill = Approach)) +
+  geom_violin(position = position_dodge(width = 0.8), alpha = 0.7) +
+  scale_fill_brewer(palette = "Set1") +
+  facet_wrap(~ Date) +
+  theme_bw() +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  ) +
+  labs(
+    title = "Surface Temperature by Surface Type and Sampling Approach",
+    x = "Surface Type",
+    y = "Surface Temperature (°C)",
+    fill = "Sampling Approach"
+  )
+```
+
+
+
+

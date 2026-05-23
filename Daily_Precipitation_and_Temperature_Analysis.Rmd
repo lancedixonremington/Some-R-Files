@@ -1,0 +1,107 @@
+---
+title: Analysis of Temperature and Precipitation
+  
+```{r}
+df24 <- read.csv("assignment07_data2024.csv", stringsAsFactors = FALSE)
+df25 <- read.csv("assignment07_data2025.csv", stringsAsFactors = FALSE)
+
+str(df24)
+str(df25)
+``` 
+  
+ 
+  
+```{r}
+df24$Tmax_C <- (df24$TMAX - 32) * 5/9
+df24$Tmin_C <- (df24$TMIN - 32) * 5/9
+df24$Tavg_C <- (df24$TAVG - 32) * 5/9
+df24$Precip_mm <- df24$PRCP * 25.4
+
+df25$Tmax_C <- (df25$TMAX - 32) * 5/9
+df25$Tmin_C <- (df25$TMIN - 32) * 5/9
+df25$Tavg_C <- (df25$TAVG - 32) * 5/9
+df25$Precip_mm <- df25$PRCP * 25.4
+```
+  
+
+
+```{r}
+var.test(df24$Tmin_C, df25$Tmin_C)
+```
+
+
+
+
+```{r}
+wilcox.test(df24$Precip_mm, df25$Precip_mm)
+```
+  
+
+```{r}
+precip_days_2024 <- sum(df24$Precip_mm > 0, na.rm = TRUE)
+precip_days_2025 <- sum(df25$Precip_mm > 0, na.rm = TRUE)
+
+precip_days_2024
+precip_days_2025
+```
+
+
+
+```{r}
+x <- c(precip_days_2024, precip_days_2025)
+n <- c(nrow(df24), nrow(df25))
+
+prop.test(x, n)
+
+
+```
+
+```{r}
+library(nortest)
+df25$Tmax_C <- (df25$TMAX - 32) * 5/9
+df25$Tmin_C <- (df25$TMIN - 32) * 5/9
+summer25 <- df25[152:212, ]
+
+tmax_clean <- na.omit(summer25$Tmax_C)
+tmin_clean <- na.omit(summer25$Tmin_C)
+
+shapiro.test(tmax_clean)
+shapiro.test(tmin_clean)
+
+ad.test(tmax_clean)
+ad.test(tmin_clean)
+```
+
+
+
+```{r}
+df24$Year <- "2024"
+df25$Year <- "2025"
+
+df24$DATE <- as.Date(df24$DATE)
+df25$DATE <- as.Date(df25$DATE)
+
+df24$Tavg_C <- (df24$TAVG - 32) * 5/9
+df25$Tavg_C <- (df25$TAVG - 32) * 5/9
+combined <- rbind(df24, df25)
+
+combined$Month <- format(combined$DATE, "%B")
+combined$Month <- factor(combined$Month, levels = month.name)
+
+library(ggplot2)
+
+ggplot(combined, aes(x = Month, y = Tavg_C)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(x = "Month",
+       y = "Average Temperature",
+)
+```
+
+
+
+
+
+
+
+
